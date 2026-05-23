@@ -1,0 +1,3 @@
+Model,Clusters,Iterations,Inertia,Execution Time Seconds
+Sequential K-Means,4,25,5621.7662,4.519663
+Parallel K-Means,4,25,5621.7662,145.616562
