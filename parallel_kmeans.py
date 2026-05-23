@@ -4,7 +4,6 @@ from multiprocessing import Pool, cpu_count
 
 def assign_chunk(args):
 
-
     X_chunk, centroids = args
     labels = []
 
@@ -41,18 +40,6 @@ class ParallelKMeans:
 
         return centroids
 
-    def _assign_clusters_parallel(self, X, centroids):
-        n_jobs = min(self.n_jobs, len(X))
-
-        chunks = np.array_split(X, n_jobs)
-
-        with Pool(processes=n_jobs) as pool:
-            chunk_labels = pool.map(assign_chunk, [(chunk, centroids) for chunk in chunks])
-
-        labels = np.concatenate(chunk_labels)
-
-        return labels
-
     def _update_centroids(self, X, labels):
         new_centroids = []
 
@@ -69,6 +56,7 @@ class ParallelKMeans:
         return np.array(new_centroids)
 
     def _calculate_inertia(self, X, labels, centroids):
+
         total = 0.0
 
         for i, point in enumerate(X):
@@ -77,32 +65,69 @@ class ParallelKMeans:
 
         return total
 
+    def _assign_clusters_parallel(self, X, centroids):
+
+
+        n_jobs = min(self.n_jobs, len(X))
+        chunks = np.array_split(X, n_jobs)
+
+        with Pool(processes=n_jobs) as pool:
+            chunk_labels = pool.map(assign_chunk, [(chunk, centroids) for chunk in chunks])
+
+        labels = np.concatenate(chunk_labels)
+
+        return labels
+
     def fit(self, X):
+
+
         X = np.array(X, dtype=float)
 
         centroids = self._initialize_centroids(X)
 
-        for iteration in range(self.max_iterations):
-            labels = self._assign_clusters_parallel(X, centroids)
-            new_centroids = self._update_centroids(X, labels)
+        n_jobs = min(self.n_jobs, len(X))
+        chunks = np.array_split(X, n_jobs)
 
-            centroid_shift = np.linalg.norm(new_centroids - centroids)
+        with Pool(processes=n_jobs) as pool:
+            for iteration in range(self.max_iterations):
+                # Parallel assignment step
+                chunk_labels = pool.map(
+                    assign_chunk,
+                    [(chunk, centroids) for chunk in chunks]
+                )
 
-            centroids = new_centroids
-            self.n_iterations_ = iteration + 1
+                labels = np.concatenate(chunk_labels)
 
-            if centroid_shift < self.tolerance:
-                break
+                # Sequential centroid update step
+                new_centroids = self._update_centroids(X, labels)
+
+                centroid_shift = np.linalg.norm(new_centroids - centroids)
+
+                centroids = new_centroids
+                self.n_iterations_ = iteration + 1
+
+                if centroid_shift < self.tolerance:
+                    break
+
+            # Final label assignment using the final centroids
+            chunk_labels = pool.map(
+                assign_chunk,
+                [(chunk, centroids) for chunk in chunks]
+            )
+
+            self.labels = np.concatenate(chunk_labels)
 
         self.centroids = centroids
-        self.labels = self._assign_clusters_parallel(X, centroids)
         self.inertia_ = self._calculate_inertia(X, self.labels, self.centroids)
 
         return self
 
     def predict(self, X):
+
+
         if self.centroids is None:
             raise ValueError("Model has not been fitted yet.")
 
         X = np.array(X, dtype=float)
+
         return self._assign_clusters_parallel(X, self.centroids)
