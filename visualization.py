@@ -3,14 +3,6 @@ from sklearn.decomposition import PCA
 
 
 def plot_clusters(df, output_path="clusters_monetary_recency.png"):
-    """
-    Creates a scatter plot using Monetary and Recency.
-
-    Monetary = total money spent
-    Recency = days since last purchase
-
-    Lower Recency means the customer purchased more recently.
-    """
 
     plt.figure(figsize=(10, 6))
 
@@ -32,12 +24,6 @@ def plot_clusters(df, output_path="clusters_monetary_recency.png"):
 
 
 def plot_pca_clusters(X_scaled, labels, output_path="clusters_pca.png"):
-    """
-    Reduces the four clustering features into two PCA components.
-
-    This lets us visualize the clusters even though K-Means used:
-    Recency, Frequency, Monetary, and Quantity.
-    """
 
     pca = PCA(n_components=2)
     X_pca = pca.fit_transform(X_scaled)
@@ -62,11 +48,6 @@ def plot_pca_clusters(X_scaled, labels, output_path="clusters_pca.png"):
 
 
 def plot_elbow(k_values, inertia_values, output_path="elbow_method.png"):
-    """
-    Creates the elbow method graph.
-
-    The best k is usually where the curve starts bending.
-    """
 
     plt.figure(figsize=(10, 6))
 

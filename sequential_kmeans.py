@@ -2,15 +2,6 @@ import numpy as np
 
 
 class SequentialKMeans:
-    """
-    Sequential implementation of the K-Means clustering algorithm.
-
-    Algorithm steps:
-    1. Choose initial centroids randomly.
-    2. Assign each point to the nearest centroid.
-    3. Update each centroid using the mean of its assigned points.
-    4. Repeat until convergence or until max_iterations is reached.
-    """
 
     def __init__(self, n_clusters=4, max_iterations=100, tolerance=1e-4, random_state=42):
         self.n_clusters = n_clusters
@@ -68,10 +59,6 @@ class SequentialKMeans:
         return np.array(new_centroids)
 
     def _calculate_inertia(self, X, labels, centroids):
-        """
-        Inertia is the sum of squared distances from each point to its assigned centroid.
-        Lower inertia usually means tighter clusters.
-        """
 
         total = 0.0
 

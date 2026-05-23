@@ -12,25 +12,21 @@ from visualization import plot_pca_clusters
 
 
 def main():
-    # Dataset path
     file_path = os.path.join("data", "customer_summary copy.csv")
 
-    # Folder where all output files will be saved
+
     answers_folder = "answers"
     os.makedirs(answers_folder, exist_ok=True)
 
-    # Main settings
     n_clusters = 4
     max_iterations = 100
 
-    # None means use all available CPU cores
     n_jobs = None
 
     print("=" * 70)
     print("ONLINE RETAIL CUSTOMER SEGMENTATION USING K-MEANS")
     print("=" * 70)
 
-    # 1. Load and preprocess data
     print("\nLoading and preprocessing dataset...")
 
     df, X_scaled, feature_columns, scaler = load_and_preprocess_data(file_path)
@@ -39,7 +35,6 @@ def main():
     print(f"Number of customers used: {len(df)}")
     print(f"Features used for clustering: {feature_columns}")
 
-    # 2. Run elbow method
     print("\nRunning elbow method...")
 
     elbow_df = run_elbow_method(
@@ -57,7 +52,6 @@ def main():
     print("Elbow results saved to answers/elbow_results.csv")
     print("Elbow chart saved to answers/elbow_method.png")
 
-    # 3. Run sequential and parallel K-Means
     print("\nRunning sequential and parallel K-Means...")
 
     sequential_model, parallel_model, benchmark_df = benchmark_models(
@@ -77,7 +71,6 @@ def main():
 
     print("\nBenchmark results saved to answers/benchmark_results.csv")
 
-    # 4. Use sequential model labels for the final business interpretation
     labels = sequential_model.labels
 
     result_df, cluster_summary = summarize_clusters(df, labels)
@@ -103,7 +96,6 @@ def main():
     print("\nCustomer cluster results saved to answers/customer_clusters.csv")
     print("Cluster summary saved to answers/cluster_summary.csv")
 
-    # 5. Create visualizations
     print("\nCreating visualizations...")
 
     plot_clusters(

@@ -7,13 +7,9 @@ from visualization import plot_elbow
 
 
 def benchmark_models(X_scaled, n_clusters=4, max_iterations=100, n_jobs=None):
-    """
-    Runs both sequential and parallel K-Means and compares execution time.
-    """
 
     results = []
 
-    # Sequential K-Means
     start_time = time.perf_counter()
 
     sequential_model = SequentialKMeans(
@@ -34,7 +30,6 @@ def benchmark_models(X_scaled, n_clusters=4, max_iterations=100, n_jobs=None):
         "Execution Time Seconds": round(sequential_time, 6)
     })
 
-    # Parallel K-Means
     start_time = time.perf_counter()
 
     parallel_model = ParallelKMeans(
@@ -62,11 +57,6 @@ def benchmark_models(X_scaled, n_clusters=4, max_iterations=100, n_jobs=None):
 
 
 def run_elbow_method(X_scaled, k_min=2, k_max=10, output_path="elbow_method.png"):
-    """
-    Runs K-Means with different k values.
-
-    This helps us decide a reasonable number of clusters.
-    """
 
     k_values = list(range(k_min, k_max + 1))
     inertia_values = []

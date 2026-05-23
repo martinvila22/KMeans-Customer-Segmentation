@@ -3,12 +3,7 @@ from multiprocessing import Pool, cpu_count
 
 
 def assign_chunk(args):
-    """
-    Assigns a chunk of data points to the nearest centroid.
 
-    This function is outside the class because multiprocessing needs functions
-    that can be safely passed to worker processes.
-    """
 
     X_chunk, centroids = args
     labels = []
@@ -22,19 +17,6 @@ def assign_chunk(args):
 
 
 class ParallelKMeans:
-    """
-    Parallel CPU implementation of K-Means using multiprocessing.
-
-    The assignment step is parallelized:
-    - Split the dataset into chunks.
-    - Send each chunk to a different CPU process.
-    - Each process assigns points to the nearest centroid.
-    - Combine all labels and update centroids normally.
-
-    Note:
-    For small datasets, this can be slower than sequential K-Means because
-    multiprocessing creates overhead.
-    """
 
     def __init__(self, n_clusters=4, max_iterations=100, tolerance=1e-4, random_state=42, n_jobs=None):
         self.n_clusters = n_clusters

@@ -3,40 +3,18 @@ from sklearn.preprocessing import StandardScaler
 
 
 def load_and_preprocess_data(file_path):
-    """
-    Loads the customer summary CSV and prepares it for K-Means clustering.
-
-    Original columns:
-    - CustomerID
-    - total_orders
-    - total_quantity
-    - total_spent
-    - last_purchase
-    - first_purchase
-
-    Created features:
-    - Recency: days since last purchase
-    - Frequency: total number of orders
-    - Monetary: total amount spent
-    - Quantity: total quantity bought
-    """
 
     df = pd.read_csv(file_path)
 
-    # Remove rows without CustomerID because they are not real customers
     df = df.dropna(subset=["CustomerID"]).copy()
 
-    # Convert date columns
     df["last_purchase"] = pd.to_datetime(df["last_purchase"], errors="coerce")
     df["first_purchase"] = pd.to_datetime(df["first_purchase"], errors="coerce")
 
-    # Remove rows with invalid dates
     df = df.dropna(subset=["last_purchase", "first_purchase"]).copy()
 
-    # Reference date: one day after the latest purchase in the dataset
     reference_date = df["last_purchase"].max() + pd.Timedelta(days=1)
 
-    # Create customer behavior features
     df["Recency"] = (reference_date - df["last_purchase"]).dt.days
     df["Frequency"] = df["total_orders"]
     df["Monetary"] = df["total_spent"]
@@ -44,14 +22,11 @@ def load_and_preprocess_data(file_path):
 
     feature_columns = ["Recency", "Frequency", "Monetary", "Quantity"]
 
-    # Make sure all feature values are numeric
     for col in feature_columns:
         df[col] = pd.to_numeric(df[col], errors="coerce")
 
-    # Remove rows with invalid feature values
     df = df.dropna(subset=feature_columns).copy()
 
-    # Remove impossible negative values
     df = df[
         (df["Recency"] >= 0) &
         (df["Frequency"] >= 0) &
@@ -61,8 +36,6 @@ def load_and_preprocess_data(file_path):
 
     features = df[feature_columns]
 
-    # Scaling is necessary because K-Means is distance-based.
-    # Without scaling, large values like Monetary dominate the clustering.
     scaler = StandardScaler()
     X_scaled = scaler.fit_transform(features)
 
@@ -70,9 +43,6 @@ def load_and_preprocess_data(file_path):
 
 
 def summarize_clusters(df, labels):
-    """
-    Adds cluster labels to the dataframe and creates a summary table.
-    """
 
     result_df = df.copy()
     result_df["Cluster"] = labels
@@ -89,13 +59,6 @@ def summarize_clusters(df, labels):
 
 
 def explain_clusters(cluster_summary):
-    """
-    Gives a simple business explanation for each cluster.
-
-    Important:
-    - Low Recency is good because it means the customer bought recently.
-    - High Recency means the customer has not bought for a long time.
-    """
 
     explanations = {}
 
